@@ -1,1 +1,180 @@
 @import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e2e8f0;
+  background: #030712;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: auto;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #030712;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(13, 148, 136, 0.14), transparent 48%),
+    #030712;
+}
+
+button, a, input, textarea, select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.3);
+  color: #ecfeff;
+}
+
+.cinematic-root {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  overflow: clip;
+}
+
+.cinematic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.cinematic-root > header {
+  background: rgba(3, 7, 18, 0.76) !important;
+  border-color: rgba(148, 163, 184, 0.13) !important;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+.cinematic-root section {
+  position: relative;
+  border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+.cinematic-root section:not(#top) {
+  background: linear-gradient(180deg, rgba(3, 7, 18, 0.12), rgba(3, 7, 18, 0.32));
+}
+
+.cinematic-root section > div > div {
+  transition: border-color 350ms ease, background-color 350ms ease;
+}
+
+.cinematic-root section .rounded-2xl.border {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  background-image: linear-gradient(145deg, rgba(30, 41, 59, 0.42), rgba(2, 6, 23, 0.56));
+  box-shadow: 0 16px 55px rgba(0, 0, 0, 0.13);
+  transition:
+    transform 450ms cubic-bezier(.2,.75,.25,1),
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cinematic-root section .rounded-2xl.border:hover {
+    transform: translateY(-5px);
+    border-color: rgba(45, 212, 191, 0.36) !important;
+    box-shadow: 0 22px 65px rgba(13, 148, 136, 0.09);
+  }
+
+  .cinematic-root a,
+  .cinematic-root button {
+    transition-duration: 250ms;
+  }
+}
+
+#top {
+  min-height: min(760px, calc(100svh - 64px));
+  display: flex;
+  align-items: center;
+  padding-top: clamp(5rem, 12vh, 9rem);
+  padding-bottom: clamp(5rem, 12vh, 9rem);
+  background:
+    radial-gradient(ellipse at 80% 35%, rgba(20, 184, 166, 0.13), transparent 34%),
+    radial-gradient(ellipse at 12% 80%, rgba(59, 130, 246, 0.08), transparent 35%);
+}
+
+#top h1 {
+  max-width: 950px;
+  font-size: clamp(2.7rem, 6.6vw, 6.2rem);
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+  background: linear-gradient(110deg, #fff 12%, #ccfbf1 52%, #94a3b8 94%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#top .relative.mx-auto {
+  width: 100%;
+}
+
+.cinematic-root footer {
+  background: rgba(2, 6, 23, 0.76) !important;
+  border-color: rgba(148, 163, 184, 0.13) !important;
+}
+
+.cinematic-root input,
+.cinematic-root textarea,
+.cinematic-root select {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.cinematic-root input:focus,
+.cinematic-root textarea:focus,
+.cinematic-root select:focus {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+}
+
+@media (max-width: 700px) {
+  .cinematic-backdrop {
+    opacity: 0.42;
+  }
+
+  #top {
+    min-height: auto;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  #top h1 {
+    font-size: clamp(2.55rem, 12vw, 4.1rem);
+    line-height: 1.03;
+  }
+
+  .cinematic-root section {
+    scroll-margin-top: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .cinematic-backdrop {
+    display: none;
+  }
+}

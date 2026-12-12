@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
+import { useCinematicMotion } from './CinematicExperience';
+
+const CinematicBackdrop = lazy(() => import('./CinematicBackdrop'));
 import {
   ArrowUpRight,
   Award,
@@ -209,6 +212,7 @@ function buildWhatsAppUrl(text: string): string {
 }
 
 export function App() {
+  useCinematicMotion();
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [certFilter, setCertFilter] = useState<'All' | 'Machine Learning' | 'Academic & Workshops'>('All');
   const [certSearch, setCertSearch] = useState('');
@@ -263,7 +267,8 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div className="cinematic-root min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+      <Suspense fallback={null}><CinematicBackdrop /></Suspense>
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
