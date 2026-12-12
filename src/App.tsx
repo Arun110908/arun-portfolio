@@ -809,7 +809,7 @@ export function App() {
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950 py-8 text-xs text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-          <p>© {new Date().getFullYear()} Arun M. • AI Engineer &amp; Software Developer</p>
+          <p>© 2026 Arun M. • AI Engineer &amp; Software Developer</p>
           <div className="flex items-center gap-5">
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">
               GitHub

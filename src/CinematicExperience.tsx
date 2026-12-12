@@ -7,15 +7,19 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function useCinematicMotion() {
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
     if (reducedMotion) return;
 
+    const mm = gsap.matchMedia();
+
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.05,
       smoothWheel: true,
       wheelMultiplier: 0.85,
-      touchMultiplier: 1.15,
+      touchMultiplier: 1.1,
     });
 
     const updateScroll = () => ScrollTrigger.update();
@@ -23,19 +27,20 @@ export function useCinematicMotion() {
 
     lenis.on('scroll', updateScroll);
     gsap.ticker.add(ticker);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.lagSmoothing(500, 33);
 
     const context = gsap.context(() => {
-      const sections = gsap.utils.toArray<HTMLElement>('#root section');
+      const sections = gsap.utils.toArray<HTMLElement>(
+        '.cinematic-root main section, .cinematic-root > section',
+      );
 
-      sections.forEach((section, index) => {
+      sections.forEach((section) => {
         const heading = section.querySelector('h1, h2');
-        const intro = section.querySelector('p');
 
-        if (heading) {
+        if (heading && !heading.closest('#top')) {
           gsap.fromTo(
             heading,
-            { y: 42, opacity: 0, filter: 'blur(8px)' },
+            { y: 34, opacity: 0, filter: 'blur(7px)' },
             {
               y: 0,
               opacity: 1,
@@ -51,43 +56,47 @@ export function useCinematicMotion() {
           );
         }
 
-        if (intro && index > 0) {
+        const cards = section.querySelectorAll(
+          '#projects article, #skills .grid > div, #experience .grid > div, #certifications .grid > div',
+        );
+
+        if (cards.length) {
           gsap.fromTo(
-            intro,
-            { y: 24, opacity: 0 },
+            cards,
+            { y: 38, opacity: 0, scale: 0.97 },
             {
               y: 0,
               opacity: 1,
+              scale: 1,
               duration: 0.8,
-              delay: 0.12,
-              ease: 'power2.out',
+              stagger: 0.13,
+              ease: 'power3.out',
               scrollTrigger: {
-                trigger: intro,
-                start: 'top 91%',
+                trigger: section,
+                start: 'top 76%',
                 once: true,
               },
             },
           );
         }
 
-        const cards = section.querySelectorAll(
-          '.grid > div, .grid > article, [data-motion-card]',
+        const paragraphs = section.querySelectorAll(
+          ':scope > div > div > p',
         );
 
-        if (cards.length) {
+        if (paragraphs.length) {
           gsap.fromTo(
-            cards,
-            { y: 36, opacity: 0, scale: 0.975 },
+            paragraphs,
+            { y: 18, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              scale: 1,
-              duration: 0.72,
-              stagger: 0.12,
-              ease: 'power3.out',
+              duration: 0.7,
+              stagger: 0.1,
+              ease: 'power2.out',
               scrollTrigger: {
                 trigger: section,
-                start: 'top 78%',
+                start: 'top 82%',
                 once: true,
               },
             },
@@ -96,12 +105,14 @@ export function useCinematicMotion() {
       });
 
       const hero = document.querySelector('#top');
+
       if (hero) {
-        const heroContent = hero.querySelector('.relative.mx-auto');
-        if (heroContent) {
+        const content = hero.querySelector('.relative.mx-auto');
+
+        if (content) {
           gsap.fromTo(
-            heroContent.children,
-            { y: 32, opacity: 0 },
+            content.children,
+            { y: 34, opacity: 0 },
             {
               y: 0,
               opacity: 1,
@@ -115,14 +126,57 @@ export function useCinematicMotion() {
       }
 
       gsap.fromTo(
-        'header',
+        '.cinematic-root > header',
         { y: -18, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' },
       );
+
+      mm.add('(min-width: 701px)', () => {
+        const cleanups: Array<() => void> = [];
+
+        gsap.utils.toArray<HTMLElement>('#projects article').forEach((card) => {
+          const move = gsap.quickTo(card, 'rotationY', {
+            duration: 0.35,
+            ease: 'power2.out',
+          });
+
+          const moveX = gsap.quickTo(card, 'rotationX', {
+            duration: 0.35,
+            ease: 'power2.out',
+          });
+
+          const reset = () => {
+            move(0);
+            moveX(0);
+          };
+
+          const onMove = (event: MouseEvent) => {
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+            move(x * 5);
+            moveX(y * -4);
+          };
+
+          card.addEventListener('mousemove', onMove);
+          card.addEventListener('mouseleave', reset);
+
+          cleanups.push(() => {
+            card.removeEventListener('mousemove', onMove);
+            card.removeEventListener('mouseleave', reset);
+          });
+        });
+
+        return () => cleanups.forEach((cleanup) => cleanup());
+      });
     });
 
     return () => {
       context.revert();
+      mm.revert();
       lenis.off('scroll', updateScroll);
       lenis.destroy();
       gsap.ticker.remove(ticker);
